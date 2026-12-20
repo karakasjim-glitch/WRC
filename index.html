@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rally Συνοδηγός</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map"></div>
+
+<header id="top">
+  <form id="searchForm" autocomplete="off">
+    <input id="q" type="search" placeholder="Προορισμός (ή πάτα το μικρόφωνο)" aria-label="Προορισμός">
+    <button id="micBtn" type="button" class="icon" aria-label="Φωνητική εντολή">
+      <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2Z"/></svg>
+    </button>
+  </form>
+  <ul id="results" hidden></ul>
+  <div id="heard" hidden></div>
+</header>
+
+<button id="recenter" class="icon fab" aria-label="Κεντράρισμα" title="Κεντράρισμα">
+  <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9 3h-2.1A7 7 0 0 0 13 5.1V3h-2v2.1A7 7 0 0 0 5.1 11H3v2h2.1a7 7 0 0 0 5.9 5.9V21h2v-2.1a7 7 0 0 0 5.9-5.9H21v-2Zm-9 6a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z"/></svg>
+</button>
+
+<section id="panel">
+  <div id="noteCard">
+    <div id="noteDist">--</div>
+    <div id="noteMain">Διάλεξε προορισμό</div>
+    <div id="noteNext"></div>
+  </div>
+  <div id="stats"></div>
+  <div class="row">
+    <button id="goBtn" class="primary" disabled>Εκκίνηση</button>
+    <button id="simBtn" disabled>Προσομ.</button>
+    <button id="listBtn" disabled>Σημειώσεις</button>
+    <button id="setBtn" class="icon" aria-label="Ρυθμίσεις">
+      <svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.9a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.9a7 7 0 0 0 1.7-1l2.5 1 2-3.5-2.2-1.6ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
+    </button>
+  </div>
+</section>
+
+<dialog id="listDlg">
+  <h2>Σημειώσεις διαδρομής</h2>
+  <p class="hint">Πάτα μια σημείωση για να την ακούσεις.</p>
+  <ol id="noteList"></ol>
+  <div class="row"><button id="readAll">Ανάγνωση όλων</button><button class="close primary">Κλείσιμο</button></div>
+</dialog>
+
+<dialog id="setDlg">
+  <h2>Ρυθμίσεις</h2>
+  <label>Πόσο νωρίς εκφωνεί (δευτερόλεπτα): <b id="leadV"></b>
+    <input id="lead" type="range" min="3" max="12" step="1"></label>
+  <label>Ταχύτητα ομιλίας: <b id="rateV"></b>
+    <input id="rate" type="range" min="0.8" max="1.6" step="0.05"></label>
+  <label>Μέγιστη ταχύτητα προσομοίωσης (km/h): <b id="simV"></b>
+    <input id="simSpeed" type="range" min="30" max="130" step="5"></label>
+  <label class="check"><input id="contListen" type="checkbox"> Συνεχής ακρόαση φωνητικών εντολών</label>
+  <label class="check"><input id="avoidMotorway" type="checkbox"> Προτίμηση επαρχιακών δρόμων (όχι αυτοκινητόδρομοι)</label>
+  <label>Φωνή <select id="voice"></select></label>
+  <details>
+    <summary>Φωνητικές εντολές</summary>
+    <ul class="cmds">
+      <li>«Πήγαινε στο Ναύπλιο» / «Πλοήγηση σε …»</li>
+      <li>«Ξεκίνα» · «Σταμάτα»</li>
+      <li>«Επανάλαβε» — ξαναλέει την τελευταία σημείωση</li>
+      <li>«Πιο νωρίς» / «Πιο αργά» — αλλάζει πότε εκφωνεί</li>
+      <li>«Πόσο μένει» · «Σίγαση» / «Μίλα»</li>
+      <li>«Προσομοίωση» · «Κεντράρισμα»</li>
+    </ul>
+  </details>
+  <div class="row"><button class="close primary">Εντάξει</button></div>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="leaflet.js"></script>
+<script src="pacenotes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
